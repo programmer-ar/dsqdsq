@@ -1,0 +1,1027 @@
+html_content = """<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Data Structures Course</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['Fira Code', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            950: '#030712',
+                            900: '#0b0f19',
+                            800: '#1f2937',
+                            700: '#374151',
+                        },
+                        brand: {
+                            cyan: '#06b6d4',
+                            violet: '#8b5cf6',
+                            emerald: '#10b981',
+                            rose: '#f43f5e',
+                        }
+                    },
+                    boxShadow: {
+                        'glow-cyan': '0 0 20px rgba(6, 182, 212, 0.15)',
+                        'glow-violet': '0 0 20px rgba(139, 92, 246, 0.15)',
+                        'glow-emerald': '0 0 20px rgba(16, 185, 129, 0.15)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f19;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1f2937;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #374151;
+        }
+        
+        /* Glassmorphism utility */
+        .glass {
+            background: rgba(11, 15, 25, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        
+        /* Node animation */
+        @keyframes pulse-glow {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 10px rgba(6, 182, 212, 0.2); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(6, 182, 212, 0.5); }
+        }
+        .node-active {
+            animation: pulse-glow 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-dark-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-brand-cyan/30 selection:text-brand-cyan">
+
+    <!-- Background Decorative Gradients -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-brand-cyan/10 blur-[120px]"></div>
+        <div class="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-brand-violet/10 blur-[120px]"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 glass border-b border-slate-800/80 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-cyan to-brand-violet flex items-center justify-center shadow-glow-cyan">
+                    <i class="fa-solid fa-cubes text-white text-lg"></i>
+                </div>
+                <div>
+                    <span class="font-extrabold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-cyan to-brand-violet">DS-CRAFT</span>
+                    <span class="text-xs block text-slate-400 font-medium">Interactive Learning</span>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#roadmap" class="text-sm font-semibold text-slate-300 hover:text-brand-cyan transition-colors">Roadmap</a>
+                <a href="#visualizer" class="text-sm font-semibold text-slate-300 hover:text-brand-cyan transition-colors">Visualizers</a>
+                <a href="#playground" class="text-sm font-semibold text-slate-300 hover:text-brand-cyan transition-colors">Code Hub</a>
+                <a href="#quiz" class="text-sm font-semibold text-slate-300 hover:text-brand-cyan transition-colors">Quiz Arena</a>
+            </div>
+            <div>
+                <a href="#visualizer" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-bold text-sm shadow-glow-cyan hover:opacity-90 transition-all duration-300 flex items-center space-x-2">
+                    <span>Start Learning</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative max-w-7xl mx-auto px-6 pt-20 pb-16 text-center">
+        <div class="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-slate-900/80 border border-slate-800 mb-6">
+            <span class="w-2 h-2 rounded-full bg-brand-cyan animate-pulse"></span>
+            <span class="text-xs font-semibold text-slate-300 tracking-wide uppercase">Interactive Sandbox & Course</span>
+        </div>
+        <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 leading-tight">
+            Master <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-cyan via-brand-violet to-brand-rose">Data Structures</span><br>
+            Through Interaction.
+        </h1>
+        <p class="text-lg md:text-xl text-slate-400 max-w-3xl mx-auto mb-10 leading-relaxed">
+            Stop memorizing abstract code. Visualize, manipulate, and build core computer science structures in real-time with our interactive sandbox.
+        </p>
+        <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
+            <a href="#visualizer" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-white font-bold transition-all flex items-center justify-center space-x-3">
+                <i class="fa-solid fa-play text-brand-cyan"></i>
+                <span>Launch Visualizer</span>
+            </a>
+            <a href="#quiz" class="w-full sm:w-auto px-8 py-4 rounded-xl bg-brand-violet hover:bg-brand-violet/90 text-white font-bold transition-all flex items-center justify-center space-x-3 shadow-glow-violet">
+                <i class="fa-solid fa-trophy"></i>
+                <span>Test Your Skills</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Roadmap / Course Overview -->
+    <section id="roadmap" class="max-w-7xl mx-auto px-6 py-16 border-t border-slate-900">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-3">Course Roadmap</h2>
+            <p class="text-slate-400">The structured path from basic memory blocks to complex hierarchical networks.</p>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Linear DS -->
+            <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-brand-cyan/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-brand-cyan/10 flex items-center justify-center mb-6">
+                    <i class="fa-solid fa-list-ol text-brand-cyan text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">1. Linear Structures</h3>
+                <p class="text-slate-400 text-sm mb-4">Elements arranged sequentially. The foundation of memory management.</p>
+                <ul class="space-y-2.5 text-sm text-slate-300">
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-cyan text-xs"></i> <span>Arrays & Vectors</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-cyan text-xs"></i> <span>Linked Lists</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-cyan text-xs"></i> <span>Stacks & Queues</span></li>
+                </ul>
+            </div>
+
+            <!-- Hierarchical DS -->
+            <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-brand-violet/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-brand-violet/10 flex items-center justify-center mb-6">
+                    <i class="fa-solid fa-sitemap text-brand-violet text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">2. Hierarchical Structures</h3>
+                <p class="text-slate-400 text-sm mb-4">Non-linear relationships representing parent-child hierarchies.</p>
+                <ul class="space-y-2.5 text-sm text-slate-300">
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-violet text-xs"></i> <span>Binary Trees</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-violet text-xs"></i> <span>Binary Search Trees (BST)</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-violet text-xs"></i> <span>Heaps & Priority Queues</span></li>
+                </ul>
+            </div>
+
+            <!-- Advanced DS -->
+            <div class="glass p-6 rounded-2xl border border-slate-800/80 hover:border-brand-rose/30 transition-all duration-300">
+                <div class="w-12 h-12 rounded-xl bg-brand-rose/10 flex items-center justify-center mb-6">
+                    <i class="fa-solid fa-circle-nodes text-brand-rose text-xl"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-2">3. Network & Hash Structures</h3>
+                <p class="text-slate-400 text-sm mb-4">Complex multi-directional relationships and instant access tables.</p>
+                <ul class="space-y-2.5 text-sm text-slate-300">
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-rose text-xs"></i> <span>Hash Tables</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-rose text-xs"></i> <span>Graphs (Directed/Undirected)</span></li>
+                    <li class="flex items-center space-x-2"><i class="fa-solid fa-circle-check text-brand-rose text-xs"></i> <span>Shortest Path Algorithms</span></li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Interactive Visualizer Section -->
+    <section id="visualizer" class="max-w-7xl mx-auto px-6 py-16">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-3">Interactive Sandbox</h2>
+            <p class="text-slate-400">Select a structure, play with operations, and watch the memory change live.</p>
+        </div>
+
+        <!-- Visualizer Container -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Sidebar Selector -->
+            <div class="lg:col-span-3 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible gap-2 p-1 bg-slate-900/50 rounded-2xl border border-slate-800/80 h-fit">
+                <button onclick="switchDS('array')" id="btn-array" class="ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap bg-brand-cyan/10 text-brand-cyan border border-brand-cyan/20">
+                    <i class="fa-solid fa-table-cells"></i>
+                    <span>Array / Vector</span>
+                </button>
+                <button onclick="switchDS('stack')" id="btn-stack" class="ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span>Stack (LIFO)</span>
+                </button>
+                <button onclick="switchDS('queue')" id="btn-queue" class="ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i>
+                    <span>Queue (FIFO)</span>
+                </button>
+                <button onclick="switchDS('linkedlist')" id="btn-linkedlist" class="ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                    <i class="fa-solid fa-link"></i>
+                    <span>Linked List</span>
+                </button>
+                <button onclick="switchDS('bst')" id="btn-bst" class="ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/50">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <span>Binary Search Tree</span>
+                </button>
+            </div>
+
+            <!-- Visualizer Display & Controls -->
+            <div class="lg:col-span-9 space-y-6">
+                <!-- Info Box -->
+                <div class="glass p-6 rounded-2xl border border-slate-800/80">
+                    <h3 id="ds-title" class="text-2xl font-bold text-brand-cyan mb-2">Array / Vector</h3>
+                    <p id="ds-desc" class="text-slate-400 text-sm leading-relaxed">
+                        An Array is a linear data structure that stores elements in contiguous memory locations. It provides O(1) time complexity for random access using indices, but insertion and deletion can be slow (O(N)) as elements may need to be shifted.
+                    </p>
+                </div>
+
+                <!-- Interactive Canvas Area -->
+                <div class="glass rounded-2xl border border-slate-800/80 p-8 min-h-[350px] flex flex-col justify-between relative overflow-hidden">
+                    <!-- Visualizer Output -->
+                    <div id="visualizer-output" class="flex items-center justify-center flex-grow py-8 overflow-x-auto min-h-[200px]">
+                        <!-- Dynamic content injected here -->
+                    </div>
+
+                    <!-- Live Log / Status -->
+                    <div class="mt-4 p-3 rounded-xl bg-slate-950/80 border border-slate-800/60 flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-brand-emerald animate-ping"></span>
+                            <span class="text-xs font-mono text-slate-400">Status:</span>
+                            <span id="status-log" class="text-xs font-mono text-brand-emerald font-semibold">Ready</span>
+                        </div>
+                        <div class="text-xs font-mono text-slate-500" id="complexity-badge">
+                            Access: O(1) | Search: O(N)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Control Panel -->
+                <div class="glass p-6 rounded-2xl border border-slate-800/80">
+                    <h4 class="text-sm font-bold text-slate-300 mb-4 uppercase tracking-wider">Operations Control Panel</h4>
+                    <div id="control-buttons" class="flex flex-wrap gap-4">
+                        <!-- Dynamic controls injected here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Playground Section -->
+    <section id="playground" class="max-w-7xl mx-auto px-6 py-16 border-t border-slate-900">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-3">Code Hub</h2>
+            <p class="text-slate-400">See how these structures are implemented in production-ready code.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Language Selector & Explainer -->
+            <div class="lg:col-span-4 space-y-6">
+                <div class="glass p-6 rounded-2xl border border-slate-800/80">
+                    <h3 class="text-lg font-bold mb-4">Implementation Details</h3>
+                    <p class="text-slate-400 text-sm leading-relaxed mb-4">
+                        Select a language to view the clean, documented implementation of the current active data structure.
+                    </p>
+                    <div class="flex space-x-2 p-1 bg-slate-950 rounded-xl border border-slate-800">
+                        <button onclick="switchLang('python')" id="lang-python" class="lang-btn flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-brand-cyan/10 text-brand-cyan">Python</button>
+                        <button onclick="switchLang('cpp')" id="lang-cpp" class="lang-btn flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">C++</button>
+                        <button onclick="switchLang('js')" id="lang-js" class="lang-btn flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200">JavaScript</button>
+                    </div>
+                </div>
+
+                <div class="glass p-6 rounded-2xl border border-slate-800/80">
+                    <h4 class="text-sm font-bold text-slate-300 mb-3">Key Takeaways</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-bolt text-brand-cyan mt-0.5"></i>
+                            <span>Always consider memory overhead (e.g., pointers in Linked Lists).</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <i class="fa-solid fa-bolt text-brand-cyan mt-0.5"></i>
+                            <span>Choose Stacks for backtracking and Queues for scheduling.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Code Editor Box -->
+            <div class="lg:col-span-8">
+                <div class="rounded-2xl border border-slate-800/80 overflow-hidden shadow-2xl">
+                    <!-- Editor Header -->
+                    <div class="bg-slate-900 px-6 py-3 flex justify-between items-center border-b border-slate-800">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-3 h-3 rounded-full bg-brand-rose"></span>
+                            <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+                            <span class="w-3 h-3 rounded-full bg-brand-emerald"></span>
+                            <span class="text-xs font-mono text-slate-400 ml-4" id="editor-filename">array.py</span>
+                        </div>
+                        <button onclick="copyCode()" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center space-x-1.5 transition-colors">
+                            <i class="fa-regular fa-copy"></i>
+                            <span>Copy Code</span>
+                        </button>
+                    </div>
+                    <!-- Editor Body -->
+                    <pre class="bg-slate-950 p-6 overflow-x-auto text-sm font-mono text-slate-300 leading-relaxed min-h-[350px]"><code id="code-display"># Python code will load here...</code></pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Quiz Section -->
+    <section id="quiz" class="max-w-4xl mx-auto px-6 py-16 border-t border-slate-900">
+        <div class="text-center mb-12">
+            <h2 class="text-3xl font-bold mb-3">Quiz Arena</h2>
+            <p class="text-slate-400">Test your knowledge and earn your Data Structure badge.</p>
+        </div>
+
+        <div class="glass p-8 rounded-3xl border border-slate-800/80 shadow-glow-violet/5 relative overflow-hidden">
+            <!-- Progress Bar -->
+            <div class="absolute top-0 left-0 right-0 h-1.5 bg-slate-900">
+                <div id="quiz-progress" class="h-full bg-gradient-to-r from-brand-cyan to-brand-violet transition-all duration-300" style="width: 20%"></div>
+            </div>
+
+            <div class="flex justify-between items-center mb-6 mt-2">
+                <span id="quiz-question-num" class="text-xs font-bold text-brand-cyan uppercase tracking-wider">Question 1 of 5</span>
+                <span id="quiz-score" class="text-xs font-bold text-slate-400">Score: 0</span>
+            </div>
+
+            <h3 id="quiz-question" class="text-xl font-bold mb-8 text-slate-100">Which data structure operates on a Last-In, First-Out (LIFO) basis?</h3>
+
+            <div id="quiz-options" class="space-y-4 mb-8">
+                <!-- Options will be dynamically loaded -->
+            </div>
+
+            <div class="flex justify-between items-center">
+                <div id="quiz-feedback" class="text-sm font-semibold"></div>
+                <button id="quiz-next-btn" onclick="nextQuestion()" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-white font-bold text-sm transition-all flex items-center space-x-2 opacity-50 cursor-not-allowed" disabled>
+                    <span>Next Question</span>
+                    <i class="fa-solid fa-arrow-right text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-900 bg-slate-950/50 py-12 px-6 mt-20">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-tr from-brand-cyan to-brand-violet flex items-center justify-center">
+                    <i class="fa-solid fa-cubes text-white text-sm"></i>
+                </div>
+                <span class="font-extrabold text-lg tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-cyan to-brand-violet">DS-CRAFT</span>
+            </div>
+            <p class="text-xs text-slate-500">� 2024 DS-CRAFT. Designed for visual and interactive learning.</p>
+        </div>
+    </footer>
+
+    <!-- Interactive Logic & Visualizer Script -->
+    <script>
+        // --- STATE MANAGEMENT ---
+        let currentDS = 'array';
+        let currentLang = 'python';
+        
+        // Data Structure States
+        let arrayData = [12, 45, 7, 23, 56];
+        let stackData = [15, 30, 45];
+        let queueData = [10, 20, 30, 40];
+        let linkedListData = [5, 10, 15];
+        let bstData = {
+            value: 20,
+            left: { value: 10, left: { value: 5, left: null, right: null }, right: { value: 15, left: null, right: null } },
+            right: { value: 30, left: null, right: { value: 35, left: null, right: null } }
+        };
+
+        // --- DATA STRUCTURE CONFIGURATIONS ---
+        const dsConfig = {
+            array: {
+                title: "Array / Vector",
+                desc: "An Array is a linear data structure that stores elements in contiguous memory locations. It provides O(1) time complexity for random access using indices, but insertion and deletion can be slow (O(N)) as elements may need to be shifted.",
+                complexity: "Access: O(1) | Search: O(N) | Insertion: O(N)",
+                controls: `
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="number" id="arr-val" placeholder="Value" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-20 focus:outline-none focus:border-brand-cyan">
+                        <input type="number" id="arr-idx" placeholder="Index" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-20 focus:outline-none focus:border-brand-cyan">
+                        <button onclick="arrayInsert()" class="px-4 py-2 rounded-lg bg-brand-cyan/10 hover:bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/20 text-xs font-bold transition-all">Insert</button>
+                        <button onclick="arrayDelete()" class="px-4 py-2 rounded-lg bg-brand-rose/10 hover:bg-brand-rose/20 text-brand-rose border border-brand-rose/20 text-xs font-bold transition-all">Delete at Index</button>
+                        <button onclick="arraySearch()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all">Search Value</button>
+                    </div>
+                `
+            },
+            stack: {
+                title: "Stack (LIFO)",
+                desc: "A Stack is a linear data structure that follows the Last-In, First-Out (LIFO) principle. Elements are inserted (Push) and removed (Pop) from the same end, called the Top.",
+                complexity: "Push: O(1) | Pop: O(1) | Peek: O(1)",
+                controls: `
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="number" id="stack-val" placeholder="Value" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-24 focus:outline-none focus:border-brand-violet">
+                        <button onclick="stackPush()" class="px-4 py-2 rounded-lg bg-brand-violet/10 hover:bg-brand-violet/20 text-brand-violet border border-brand-violet/20 text-xs font-bold transition-all">Push (Add)</button>
+                        <button onclick="stackPop()" class="px-4 py-2 rounded-lg bg-brand-rose/10 hover:bg-brand-rose/20 text-brand-rose border border-brand-rose/20 text-xs font-bold transition-all">Pop (Remove)</button>
+                        <button onclick="stackPeek()" class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-all">Peek (Top)</button>
+                    </div>
+                `
+            },
+            queue: {
+                title: "Queue (FIFO)",
+                desc: "A Queue is a linear data structure that follows the First-In, First-Out (FIFO) principle. Elements are inserted at the Rear (Enqueue) and removed from the Front (Dequeue).",
+                complexity: "Enqueue: O(1) | Dequeue: O(1) | Front: O(1)",
+                controls: `
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="number" id="queue-val" placeholder="Value" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-24 focus:outline-none focus:border-brand-emerald">
+                        <button onclick="queueEnqueue()" class="px-4 py-2 rounded-lg bg-brand-emerald/10 hover:bg-brand-emerald/20 text-brand-emerald border border-brand-emerald/20 text-xs font-bold transition-all">Enqueue (Add)</button>
+                        <button onclick="queueDequeue()" class="px-4 py-2 rounded-lg bg-brand-rose/10 hover:bg-brand-rose/20 text-brand-rose border border-brand-rose/20 text-xs font-bold transition-all">Dequeue (Remove)</button>
+                    </div>
+                `
+            },
+            linkedlist: {
+                title: "Singly Linked List",
+                desc: "A Linked List consists of nodes where each node contains a data field and a reference (link) to the next node in the sequence. It allows dynamic memory allocation and efficient insertions/deletions.",
+                complexity: "Access: O(N) | Search: O(N) | Insertion: O(1) at head",
+                controls: `
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="number" id="ll-val" placeholder="Value" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-24 focus:outline-none focus:border-brand-cyan">
+                        <button onclick="llInsertHead()" class="px-4 py-2 rounded-lg bg-brand-cyan/10 hover:bg-brand-cyan/20 text-brand-cyan border border-brand-cyan/20 text-xs font-bold transition-all">Insert Head</button>
+                        <button onclick="llInsertTail()" class="px-4 py-2 rounded-lg bg-brand-violet/10 hover:bg-brand-violet/20 text-brand-violet border border-brand-violet/20 text-xs font-bold transition-all">Insert Tail</button>
+                        <button onclick="llDeleteHead()" class="px-4 py-2 rounded-lg bg-brand-rose/10 hover:bg-brand-rose/20 text-brand-rose border border-brand-rose/20 text-xs font-bold transition-all">Delete Head</button>
+                    </div>
+                `
+            },
+            bst: {
+                title: "Binary Search Tree (BST)",
+                desc: "A BST is a node-based binary tree data structure where the left subtree of a node contains only nodes with keys lesser than the node's key, and the right subtree contains only nodes with keys greater.",
+                complexity: "Search: O(log N) | Insert: O(log N) | Delete: O(log N)",
+                controls: `
+                    <div class="flex flex-wrap gap-3 items-center">
+                        <input type="number" id="bst-val" placeholder="Value" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-sm w-24 focus:outline-none focus:border-brand-violet">
+                        <button onclick="bstInsertNode()" class="px-4 py-2 rounded-lg bg-brand-violet/10 hover:bg-brand-violet/20 text-brand-violet border border-brand-violet/20 text-xs font-bold transition-all">Insert Node</button>
+                        <button onclick="bstClear()" class="px-4 py-2 rounded-lg bg-brand-rose/10 hover:bg-brand-rose/20 text-brand-rose border border-brand-rose/20 text-xs font-bold transition-all">Reset Tree</button>
+                    </div>
+                `
+            }
+        };
+
+        // --- CODE IMPLEMENTATIONS ---
+        const codeTemplates = {
+            array: {
+                python: `class ArrayDemo:\n    def __init__(self):\n        self.arr = [12, 45, 7, 23, 56]\n\n    def insert(self, index, val):\n        # O(N) complexity due to shifting elements\n        self.arr.insert(index, val)\n\n    def delete(self, index):\n        # O(N) complexity\n        if 0 <= index < len(self.arr):\n            return self.arr.pop(index)\n\n    def search(self, val):\n        # O(N) linear search\n        for i in range(len(self.arr)):\n            if self.arr[i] == val:\n                return i\n        return -1`,
+                cpp: `// C++ Vector Implementation\n#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> vec = {12, 45, 7, 23, 56};\n    \n    // Insert at index 2\n    vec.insert(vec.begin() + 2, 99);\n    \n    // Delete at index 3\n    vec.erase(vec.begin() + 3);\n    \n    return 0;\n}`,
+                js: `// JavaScript Array Demo\nconst arr = [12, 45, 7, 23, 56];\n\n// Insert at index\narr.splice(2, 0, 99);\n\n// Delete at index\narr.splice(3, 1);\n\nconsole.log(arr);`
+            },
+            stack: {
+                python: `class Stack:\n    def __init__(self):\n        self.stack = []\n\n    def push(self, item):\n        # O(1) complexity\n        self.stack.append(item)\n\n    def pop(self):\n        # O(1) complexity\n        if not self.is_empty():\n            return self.stack.pop()\n        raise IndexError("Pop from empty stack")\n\n    def peek(self):\n        # O(1) complexity\n        return self.stack[-1] if not self.is_empty() else None\n\n    def is_empty(self):\n        return len(self.stack) == 0`,
+                cpp: `// C++ STL Stack\n#include <iostream>\n#include <stack>\n\nint main() {\n    std::stack<int> s;\n    s.push(10); // Push element\n    s.push(20);\n    \n    std::cout << s.top(); // Peek: 20\n    s.pop(); // Pop element\n    return 0;\n}`,
+                js: `// JavaScript Stack Class\nclass Stack {\n    constructor() {\n        this.items = [];\n    }\n    push(element) {\n        this.items.push(element);\n    }\n    pop() {\n        return this.items.pop();\n    }\n    peek() {\n        return this.items[this.items.length - 1];\n    }\n}`
+            },
+            queue: {
+                python: `from collections import deque\n\nclass Queue:\n    def __init__(self):\n        # Using deque for efficient O(1) pops from front\n        self.queue = deque()\n\n    def enqueue(self, item):\n        # O(1) complexity\n        self.queue.append(item)\n\n    def dequeue(self):\n        # O(1) complexity\n        if len(self.queue) > 0:\n            return self.queue.popleft()\n        return None`,
+                cpp: `// C++ STL Queue\n#include <iostream>\n#include <queue>\n\nint main() {\n    std::queue<int> q;\n    q.push(10); // Enqueue\n    q.push(20);\n    \n    std::cout << q.front(); // Front: 10\n    q.pop(); // Dequeue\n    return 0;\n}`,
+                js: `// JavaScript Queue Class\nclass Queue {\n    constructor() {\n        this.items = [];\n    }\n    enqueue(element) {\n        this.items.push(element);\n    }\n    dequeue() {\n        return this.items.shift();\n    }\n}`
+            },
+            linkedlist: {
+                python: `class Node:\n    def __init__(self, data):\n        self.data = data\n        self.next = None\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n\n    def insert_head(self, data):\n        new_node = Node(data)\n        new_node.next = self.head\n        self.head = new_node`,
+                cpp: `// C++ Singly Linked List Node\nstruct Node {\n    int data;\n    Node* next;\n    Node(int val) : data(val), next(nullptr) {}\n};\n\nvoid insertHead(Node*& head, int val) {\n    Node* newNode = new Node(val);\n    newNode->next = head;\n    head = newNode;\n}`,
+                js: `// JS Linked List Node\nclass Node {\n    constructor(data) {\n        this.data = data;\n        this.next = null;\n    }\n}`
+            },
+            bst: {
+                python: `class TreeNode:\n    def __init__(self, val):\n        self.val = val\n        self.left = None\n        self.right = None\n\ndef insert(root, val):\n    if not root:\n        return TreeNode(val)\n    if val < root.val:\n        root.left = insert(root.left, val)\n    else:\n        root.right = insert(root.right, val)\n    return root`,
+                cpp: `// C++ BST Node & Insertion\nstruct TreeNode {\n    int val;\n    TreeNode* left;\n    TreeNode* right;\n    TreeNode(int x) : val(x), left(nullptr), right(nullptr) {}\n};\n\nTreeNode* insert(TreeNode* root, int val) {\n    if (!root) return new TreeNode(val);\n    if (val < root->val) root->left = insert(root->left, val);\n    else root->right = insert(root->right, val);\n    return root;\n}`,
+                js: `// JS BST Node\nclass TreeNode {\n    constructor(val) {\n        this.val = val;\n        this.left = null;\n        this.right = null;\n    }\n}`
+            }
+        };
+
+        // --- RENDER ENGINE ---
+        function render() {
+            const container = document.getElementById('visualizer-output');
+            container.innerHTML = '';
+
+            if (currentDS === 'array') {
+                arrayData.forEach((val, idx) => {
+                    const block = document.createElement('div');
+                    block.className = "flex flex-col items-center mx-1 transition-all duration-500 transform hover:-translate-y-1";
+                    block.innerHTML = `
+                        <div class="text-xs font-mono text-slate-500 mb-1">[${idx}]</div>
+                        <div id="arr-node-${idx}" class="w-14 h-14 rounded-xl bg-slate-900 border-2 border-slate-800 flex items-center justify-center font-bold text-brand-cyan shadow-lg">
+                            ${val}
+                        </div>
+                    `;
+                    container.appendChild(block);
+                });
+            } 
+            else if (currentDS === 'stack') {
+                const stackWrapper = document.createElement('div');
+                stackWrapper.className = "flex flex-col-reverse items-center border-b-4 border-x-4 border-slate-800 p-4 rounded-b-xl min-w-[150px] max-w-[200px] gap-2";
+                
+                if (stackData.length === 0) {
+                    stackWrapper.innerHTML = `<div class="text-slate-600 text-xs font-mono py-8">Empty Stack</div>`;
+                } else {
+                    stackData.forEach((val, idx) => {
+                        const isTop = idx === stackData.length - 1;
+                        const block = document.createElement('div');
+                        block.className = `w-full py-3 rounded-lg text-center font-bold border transition-all duration-300 ${isTop ? 'bg-brand-violet/20 border-brand-violet text-brand-violet node-active' : 'bg-slate-900 border-slate-800 text-slate-300'}`;
+                        block.innerHTML = `
+                            ${val} ${isTop ? '<span class="text-[10px] block font-mono text-brand-violet/80">TOP</span>' : ''}
+                        `;
+                        stackWrapper.appendChild(block);
+                    });
+                }
+                container.appendChild(stackWrapper);
+            } 
+            else if (currentDS === 'queue') {
+                const queueWrapper = document.createElement('div');
+                queueWrapper.className = "flex items-center gap-2 p-4 border-y-2 border-slate-800 min-w-[300px] justify-center";
+                
+                if (queueData.length === 0) {
+                    queueWrapper.innerHTML = `<div class="text-slate-600 text-xs font-mono py-4">Empty Queue</div>`;
+                } else {
+                    queueData.forEach((val, idx) => {
+                        const isFront = idx === 0;
+                        const isRear = idx === queueData.length - 1;
+                        const block = document.createElement('div');
+                        block.className = `w-14 h-14 rounded-xl flex flex-col items-center justify-center font-bold border transition-all duration-300 ${isFront ? 'bg-brand-emerald/20 border-brand-emerald text-brand-emerald' : isRear ? 'bg-brand-cyan/20 border-brand-cyan text-brand-cyan' : 'bg-slate-900 border-slate-800 text-slate-300'}`;
+                        block.innerHTML = `
+                            <span class="text-xs">${val}</span>
+                            <span class="text-[8px] font-mono opacity-80">${isFront ? 'FRONT' : isRear ? 'REAR' : ''}</span>
+                        `;
+                        queueWrapper.appendChild(block);
+                        
+                        if (idx < queueData.length - 1) {
+                            const arrow = document.createElement('div');
+                            arrow.className = "text-slate-600 font-bold";
+                            arrow.innerHTML = `<i class="fa-solid fa-arrow-left"></i>`;
+                            queueWrapper.appendChild(arrow);
+                        }
+                    });
+                }
+                container.appendChild(queueWrapper);
+            } 
+            else if (currentDS === 'linkedlist') {
+                const listWrapper = document.createElement('div');
+                listWrapper.className = "flex items-center flex-wrap gap-4 justify-center";
+                
+                if (linkedListData.length === 0) {
+                    listWrapper.innerHTML = `<div class="text-slate-600 text-xs font-mono py-4">Empty List</div>`;
+                } else {
+                    linkedListData.forEach((val, idx) => {
+                        const block = document.createElement('div');
+                        block.className = "flex items-center space-x-2";
+                        block.innerHTML = `
+                            <div class="flex rounded-xl overflow-hidden border border-slate-800 bg-slate-900 shadow-lg">
+                                <div class="px-3 py-3 font-bold text-brand-cyan border-r border-slate-800">${val}</div>
+                                <div class="px-2 py-3 bg-slate-950 text-[10px] font-mono text-slate-500 flex items-center">next</div>
+                            </div>
+                        `;
+                        listWrapper.appendChild(block);
+                        
+                        // Arrow to next
+                        const arrow = document.createElement('div');
+                        arrow.className = "text-slate-600";
+                        arrow.innerHTML = `<i class="fa-solid fa-arrow-right"></i>`;
+                        listWrapper.appendChild(arrow);
+                    });
+                    
+                    // Null pointer at the end
+                    const nullBlock = document.createElement('div');
+                    nullBlock.className = "px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-slate-600";
+                    nullBlock.innerText = "NULL";
+                    listWrapper.appendChild(nullBlock);
+                }
+                container.appendChild(listWrapper);
+            } 
+            else if (currentDS === 'bst') {
+                // Render BST using SVG
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("width", "100%");
+                svg.setAttribute("height", "250");
+                svg.setAttribute("viewBox", "0 0 600 250");
+                svg.className.baseVal = "overflow-visible";
+                
+                drawBSTNode(svg, bstData, 300, 40, 120);
+                container.appendChild(svg);
+            }
+
+            // Update Code Editor
+            updateCodeEditor();
+        }
+
+        // Helper to recursively draw BST nodes in SVG
+        function drawBSTNode(svg, node, x, y, xOffset) {
+            if (!node) return;
+
+            // Draw Left Link
+            if (node.left) {
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x);
+                line.setAttribute("y1", y);
+                line.setAttribute("x2", x - xOffset);
+                line.setAttribute("y2", y + 60);
+                line.setAttribute("stroke", "#374151");
+                line.setAttribute("stroke-width", "2");
+                svg.appendChild(line);
+                drawBSTNode(svg, node.left, x - xOffset, y + 60, xOffset * 0.5);
+            }
+
+            // Draw Right Link
+            if (node.right) {
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x);
+                line.setAttribute("y1", y);
+                line.setAttribute("x2", x + xOffset);
+                line.setAttribute("y2", y + 60);
+                line.setAttribute("stroke", "#374151");
+                line.setAttribute("stroke-width", "2");
+                svg.appendChild(line);
+                drawBSTNode(svg, node.right, x + xOffset, y + 60, xOffset * 0.5);
+            }
+
+            // Draw Node Circle
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", x);
+            circle.setAttribute("cy", y);
+            circle.setAttribute("r", "20");
+            circle.setAttribute("fill", "#0b0f19");
+            circle.setAttribute("stroke", "#8b5cf6");
+            circle.setAttribute("stroke-width", "2");
+            
+            const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            text.setAttribute("x", x);
+            text.setAttribute("y", y + 5);
+            text.setAttribute("text-anchor", "middle");
+            text.setAttribute("fill", "#f1f5f9");
+            text.setAttribute("font-size", "12px");
+            text.setAttribute("font-weight", "bold");
+            text.textContent = node.value;
+
+            g.appendChild(circle);
+            g.appendChild(text);
+            svg.appendChild(g);
+        }
+
+        // --- OPERATIONS LOGIC ---
+        
+        // Log Status Helper
+        function logStatus(msg, isSuccess = true) {
+            const log = document.getElementById('status-log');
+            log.innerText = msg;
+            log.className = `text-xs font-mono font-semibold ${isSuccess ? 'text-brand-emerald' : 'text-brand-rose'}`;
+        }
+
+        // Array Operations
+        function arrayInsert() {
+            const valInput = document.getElementById('arr-val');
+            const idxInput = document.getElementById('arr-idx');
+            const val = parseInt(valInput.value);
+            const idx = parseInt(idxInput.value);
+
+            if (isNaN(val)) {
+                logStatus("Please enter a valid value", false);
+                return;
+            }
+            
+            if (isNaN(idx) || idx < 0 || idx > arrayData.length) {
+                // Append to end if index is empty or invalid
+                arrayData.push(val);
+                logStatus(`Appended ${val} to the end of array`);
+            } else {
+                arrayData.splice(idx, 0, val);
+                logStatus(`Inserted ${val} at index ${idx}`);
+            }
+            render();
+            valInput.value = '';
+            idxInput.value = '';
+        }
+
+        function arrayDelete() {
+            const idxInput = document.getElementById('arr-idx');
+            const idx = parseInt(idxInput.value);
+
+            if (isNaN(idx) || idx < 0 || idx >= arrayData.length) {
+                logStatus("Invalid index for deletion", false);
+                return;
+            }
+
+            const removed = arrayData.splice(idx, 1);
+            logStatus(`Deleted ${removed} from index ${idx}`);
+            render();
+            idxInput.value = '';
+        }
+
+        function arraySearch() {
+            const valInput = document.getElementById('arr-val');
+            const val = parseInt(valInput.value);
+
+            if (isNaN(val)) {
+                logStatus("Enter search value", false);
+                return;
+            }
+
+            const idx = arrayData.indexOf(val);
+            if (idx !== -1) {
+                logStatus(`Found ${val} at index [${idx}]`);
+                const targetNode = document.getElementById(`arr-node-${idx}`);
+                if (targetNode) {
+                    targetNode.classList.add('border-brand-emerald', 'node-active');
+                    setTimeout(() => {
+                        targetNode.classList.remove('border-brand-emerald', 'node-active');
+                    }, 2000);
+                }
+            } else {
+                logStatus(`Value ${val} not found in array`, false);
+            }
+            valInput.value = '';
+        }
+
+        // Stack Operations
+        function stackPush() {
+            const valInput = document.getElementById('stack-val');
+            const val = parseInt(valInput.value);
+            if (isNaN(val)) {
+                logStatus("Enter a valid value", false);
+                return;
+            }
+            stackData.push(val);
+            logStatus(`Pushed ${val} onto the stack`);
+            render();
+            valInput.value = '';
+        }
+
+        function stackPop() {
+            if (stackData.length === 0) {
+                logStatus("Stack Underflow! Cannot pop from empty stack", false);
+                return;
+            }
+            const popped = stackData.pop();
+            logStatus(`Popped ${popped} from stack`);
+            render();
+        }
+
+        function stackPeek() {
+            if (stackData.length === 0) {
+                logStatus("Stack is empty", false);
+                return;
+            }
+            const top = stackData[stackData.length - 1];
+            logStatus(`Top element is ${top}`);
+        }
+
+        // Queue Operations
+        function queueEnqueue() {
+            const valInput = document.getElementById('queue-val');
+            const val = parseInt(valInput.value);
+            if (isNaN(val)) {
+                logStatus("Enter a valid value", false);
+                return;
+            }
+            queueData.push(val);
+            logStatus(`Enqueued ${val} to rear`);
+            render();
+            valInput.value = '';
+        }
+
+        function queueDequeue() {
+            if (queueData.length === 0) {
+                logStatus("Queue Underflow! Empty queue", false);
+                return;
+            }
+            const dequeued = queueData.shift();
+            logStatus(`Dequeued ${dequeued} from front`);
+            render();
+        }
+
+        // Linked List Operations
+        function llInsertHead() {
+            const valInput = document.getElementById('ll-val');
+            const val = parseInt(valInput.value);
+            if (isNaN(val)) {
+                logStatus("Enter a valid value", false);
+                return;
+            }
+            linkedListData.unshift(val);
+            logStatus(`Inserted ${val} at head`);
+            render();
+            valInput.value = '';
+        }
+
+        function llInsertTail() {
+            const valInput = document.getElementById('ll-val');
+            const val = parseInt(valInput.value);
+            if (isNaN(val)) {
+                logStatus("Enter a valid value", false);
+                return;
+            }
+            linkedListData.push(val);
+            logStatus(`Inserted ${val} at tail`);
+            render();
+            valInput.value = '';
+        }
+
+        function llDeleteHead() {
+            if (linkedListData.length === 0) {
+                logStatus("List is empty", false);
+                return;
+            }
+            const removed = linkedListData.shift();
+            logStatus(`Deleted head node containing ${removed}`);
+            render();
+        }
+
+        // BST Operations
+        function bstInsertNode() {
+            const valInput = document.getElementById('bst-val');
+            const val = parseInt(valInput.value);
+            if (isNaN(val)) {
+                logStatus("Enter a valid value", false);
+                return;
+            }
+            
+            const insertHelper = (node, value) => {
+                if (!node) return { value, left: null, right: null };
+                if (value < node.value) {
+                    node.left = insertHelper(node.left, value);
+                } else if (value > node.value) {
+                    node.right = insertHelper(node.right, value);
+                }
+                return node;
+            };
+
+            bstData = insertHelper(bstData, val);
+            logStatus(`Inserted ${val} into BST`);
+            render();
+            valInput.value = '';
+        }
+
+        function bstClear() {
+            bstData = { value: 20, left: null, right: null };
+            logStatus("BST reset to root node only");
+            render();
+        }
+
+        // --- NAVIGATION & TABS ---
+        function switchDS(ds) {
+            currentDS = ds;
+            
+            // Update Active Button Style
+            document.querySelectorAll('.ds-tab-btn').forEach(btn => {
+                btn.className = "ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap text-slate-400 hover:text-slate-200 hover:bg-slate-800/50";
+            });
+            
+            const activeBtn = document.getElementById(`btn-${ds}`);
+            const activeColor = ds === 'array' || ds === 'linkedlist' ? 'brand-cyan' : ds === 'bst' || ds === 'stack' ? 'brand-violet' : 'brand-emerald';
+            activeBtn.className = `ds-tab-btn flex items-center space-x-3 px-4 py-3.5 rounded-xl text-sm font-bold transition-all w-full whitespace-nowrap bg-${activeColor}/10 text-${activeColor} border border-${activeColor}/20`;
+
+            // Update Info Content
+            document.getElementById('ds-title').innerText = dsConfig[ds].title;
+            document.getElementById('ds-title').className = `text-2xl font-bold text-${activeColor} mb-2`;
+            document.getElementById('ds-desc').innerText = dsConfig[ds].desc;
+            document.getElementById('complexity-badge').innerText = dsConfig[ds].complexity;
+
+            // Load Controls
+            document.getElementById('control-buttons').innerHTML = dsConfig[ds].controls;
+
+            logStatus(`Switched to ${dsConfig[ds].title}`);
+            render();
+        }
+
+        function switchLang(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.className = "lang-btn flex-1 py-2 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-slate-200";
+            });
+            const activeBtn = document.getElementById(`lang-${lang}`);
+            activeBtn.className = "lang-btn flex-1 py-2 rounded-lg text-xs font-bold transition-all bg-brand-cyan/10 text-brand-cyan";
+            
+            updateCodeEditor();
+        }
+
+        function updateCodeEditor() {
+            const code = codeTemplates[currentDS][currentLang];
+            document.getElementById('code-display').innerText = code;
+            
+            const extensions = { python: 'py', cpp: 'cpp', js: 'js' };
+            document.getElementById('editor-filename').innerText = `${currentDS}.${extensions[currentLang]}`;
+        }
+
+        function copyCode() {
+            const code = document.getElementById('code-display').innerText;
+            navigator.clipboard.writeText(code).then(() => {
+                alert("Code copied to clipboard!");
+            });
+        }
+
+        // --- QUIZ SYSTEM ---
+        const quizQuestions = [
+            {
+                q: "Which data structure operates on a Last-In, First-Out (LIFO) basis?",
+                options: ["Queue", "Stack", "Linked List", "Array"],
+                answer: 1
+            },
+            {
+                q: "What is the worst-case time complexity for searching an element in a standard Singly Linked List?",
+                options: ["O(1)", "O(log N)", "O(N)", "O(N log N)"],
+                answer: 2
+            },
+            {
+                q: "In a Binary Search Tree (BST), the left child of a node is always:",
+                options: ["Greater than the parent", "Equal to the parent", "Smaller than the parent", "None of the above"],
+                answer: 2
+            },
+            {
+                q: "Which data structure is best suited for implementing a Breadth-First Search (BFS) algorithm?",
+                options: ["Stack", "Queue", "Priority Queue", "Binary Tree"],
+                answer: 1
+            },
+            {
+                q: "What is the primary advantage of a dynamic array (Vector) over a static array?",
+                options: ["O(1) search time", "Automatic resizing", "No memory overhead", "Faster deletion at index 0"],
+                answer: 1
+            }
+        ];
+
+        let currentQuestionIdx = 0;
+        let score = 0;
+
+        function loadQuizQuestion() {
+            const qData = quizQuestions[currentQuestionIdx];
+            document.getElementById('quiz-question-num').innerText = `Question ${currentQuestionIdx + 1} of ${quizQuestions.length}`;
+            document.getElementById('quiz-question').innerText = qData.q;
+            
+            const progressPercent = ((currentQuestionIdx + 1) / quizQuestions.length) * 100;
+            document.getElementById('quiz-progress').style.width = `${progressPercent}%`;
+
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            qData.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-sm font-semibold transition-all flex justify-between items-center";
+                btn.innerHTML = `<span>${opt}</span> <i class="fa-regular fa-circle text-slate-600"></i>`;
+                btn.onclick = () => selectQuizOption(idx, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            // Reset next button
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = true;
+            nextBtn.className = "px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-white font-bold text-sm transition-all flex items-center space-x-2 opacity-50 cursor-not-allowed";
+            document.getElementById('quiz-feedback').innerText = '';
+        }
+
+        function selectQuizOption(selectedIdx, element) {
+            const qData = quizQuestions[currentQuestionIdx];
+            const optionsContainer = document.getElementById('quiz-options');
+            const buttons = optionsContainer.getElementsByTagName('button');
+
+            // Disable further clicks
+            for (let btn of buttons) {
+                btn.disabled = true;
+            }
+
+            if (selectedIdx === qData.answer) {
+                score++;
+                document.getElementById('quiz-score').innerText = `Score: ${score}`;
+                element.className = "w-full text-left p-4 rounded-xl bg-brand-emerald/10 border-brand-emerald text-brand-emerald text-sm font-semibold transition-all flex justify-between items-center";
+                element.querySelector('i').className = "fa-solid fa-circle-check text-brand-emerald";
+                document.getElementById('quiz-feedback').innerHTML = `<span class="text-brand-emerald"><i class="fa-solid fa-circle-check mr-1"></i> Correct! Well done.</span>`;
+            } else {
+                element.className = "w-full text-left p-4 rounded-xl bg-brand-rose/10 border-brand-rose text-brand-rose text-sm font-semibold transition-all flex justify-between items-center";
+                element.querySelector('i').className = "fa-solid fa-circle-xmark text-brand-rose";
+                
+                // Highlight correct answer
+                buttons[qData.answer].className = "w-full text-left p-4 rounded-xl bg-brand-emerald/10 border-brand-emerald text-brand-emerald text-sm font-semibold transition-all flex justify-between items-center";
+                buttons[qData.answer].querySelector('i').className = "fa-solid fa-circle-check text-brand-emerald";
+                
+                document.getElementById('quiz-feedback').innerHTML = `<span class="text-brand-rose"><i class="fa-solid fa-circle-xmark mr-1"></i> Incorrect.</span>`;
+            }
+
+            // Enable Next Button
+            const nextBtn = document.getElementById('quiz-next-btn');
+            nextBtn.disabled = false;
+            nextBtn.className = "px-6 py-3 rounded-xl bg-brand-violet hover:bg-brand-violet/90 text-white font-bold text-sm transition-all flex items-center space-x-2 shadow-glow-violet";
+        }
+
+        function nextQuestion() {
+            if (currentQuestionIdx < quizQuestions.length - 1) {
+                currentQuestionIdx++;
+                loadQuizQuestion();
+            } else {
+                // Quiz Complete
+                const container = document.getElementById('quiz');
+                container.innerHTML = `
+                    <div class="glass p-8 rounded-3xl border border-slate-800/80 text-center">
+                        <div class="w-16 h-16 rounded-full bg-brand-violet/10 flex items-center justify-center mx-auto mb-6">
+                            <i class="fa-solid fa-trophy text-brand-violet text-3xl"></i>
+                        </div>
+                        <h3 class="text-2xl font-bold mb-2">Quiz Completed!</h3>
+                        <p class="text-slate-400 mb-6">You scored ${score} out of ${quizQuestions.length} points.</p>
+                        <button onclick="location.reload()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-brand-cyan to-brand-violet text-white font-bold text-sm transition-all shadow-glow-cyan">
+                            Try Again
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            switchDS('array');
+            loadQuizQuestion();
+        };
+    </script>
+</body>
+</html>
